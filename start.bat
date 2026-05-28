@@ -11,8 +11,8 @@ echo.
 :: ── Buscar Python versión compatible ──
 set PYTHON_CMD=
 
-:: Intentar con py -3.12, -3.11, -3.10 (Windows Python Launcher)
-for %%v in (3.12 3.11 3.10) do (
+:: Intentar con py (Windows Python Launcher) — todas las versiones
+for %%v in (3.13 3.12 3.11 3.10 3.9 3.8 3.7 3.6) do (
     py -%%v --version >nul 2>&1
     if !errorlevel! equ 0 (
         set PYTHON_CMD=py -%%v
