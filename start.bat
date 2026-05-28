@@ -1,4 +1,5 @@
 @echo off
+setlocal enabledelayedexpansion
 title Emotion Detector
 cd /d "%~dp0"
 
@@ -7,14 +8,41 @@ echo   🎭 Emotion Detector — Inicio rapido
 echo ========================================
 echo.
 
-:: ── Verificar Python ──
-python --version >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [ERROR] Python no encontrado. Instalalo desde https://python.org
-    pause
-    exit /b 1
+:: ── Buscar Python versión compatible ──
+set PYTHON_CMD=
+
+:: Intentar con py -3.12, -3.11, -3.10 (Windows Python Launcher)
+for %%v in (3.12 3.11 3.10) do (
+    py -%%v --version >nul 2>&1
+    if !errorlevel! equ 0 (
+        set PYTHON_CMD=py -%%v
+        echo [OK] Python %%v encontrado (via py)
+        goto :found_python
+    )
 )
-echo [OK] Python detectado
+
+:: Fallback: python
+python --version >nul 2>&1
+if %errorlevel% equ 0 (
+    set PYTHON_CMD=python
+    echo [OK] Python detectado (via python)
+    goto :found_python
+)
+
+:: Fallback: python3 (Unix) 
+python3 --version >nul 2>&1
+if %errorlevel% equ 0 (
+    set PYTHON_CMD=python3
+    echo [OK] Python detectado (via python3)
+    goto :found_python
+)
+
+echo [ERROR] No se encontro Python compatible ^(se necesita 3.10, 3.11 o 3.12^)
+echo         Instalalo desde https://python.org
+pause
+exit /b 1
+:found_python
+echo.
 
 :: ── Verificar Node ──
 node --version >nul 2>&1
@@ -31,8 +59,8 @@ echo --- Backend ---
 cd backend
 
 if not exist "venv\" (
-    echo Creando entorno virtual...
-    python -m venv venv
+    echo Creando entorno virtual con %PYTHON_CMD%...
+    %PYTHON_CMD% -m venv venv
 )
 
 echo Activando entorno...
